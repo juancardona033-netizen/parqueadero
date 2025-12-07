@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parqueadero - Sistema</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .login-box { background: white; padding: 30px; max-width: 400px; margin: 100px auto; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .login-box h2 { text-align: center; color: #2c3e50; }
+        .input-group { margin: 15px 0; }
+        .input-group label { display: block; margin-bottom: 5px; color: #555; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn { background: #3498db; color: white; border: none; padding: 12px; width: 100%; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .system { display: none; }
+        .header { background: #2c3e50; color: white; padding: 15px; }
+        .menu { background: white; padding: 20px; margin-top: 20px; border-radius: 5px; }
+        .menu-item { padding: 10px; background: #ecf0f1; margin: 5px 0; border-radius: 5px; cursor: pointer; }
+        .menu-item:hover { background: #3498db; color: white; }
+    </style>
+</head>
+<body>
+
+<!-- PANTALLA DE LOGIN -->
+<div id="loginScreen" class="login-box">
+    <h2>🔐 Login - Parqueadero</h2>
+    <div class="input-group">
+        <label>Usuario:</label>
+        <input type="text" id="username" value="admin">
+    </div>
+    <div class="input-group">
+        <label>Contraseña:</label>
+        <input type="password" id="password" value="admin123">
+    </div>
+    <div class="input-group">
+        <label>Tipo de usuario:</label>
+        <select id="userType">
+            <option value="admin">Administrador</option>
+            <option value="empleado">Empleado</option>
+        </select>
+    </div>
+    <button class="btn" onclick="login()">ENTRAR AL SISTEMA</button>
+    
+    <div style="margin-top: 20px; background: #f8f9fa; padding: 10px; border-radius: 5px;">
+        <p><strong>Usuarios de prueba:</strong></p>
+        <p>• admin / admin123</p>
+        <p>• empleado1 / empleado123</p>
+    </div>
+</div>
+
+<!-- SISTEMA PRINCIPAL -->
+<div id="systemScreen" class="system">
+    <div class="header">
+        <h1>🏍️ Sistema de Parqueadero</h1>
+        <p>Usuario: <span id="loggedUser">Admin</span> | 
+           Tipo: <span id="loggedType">Administrador</span> | 
+           <button onclick="logout()" style="background: red; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">Salir</button>
+        </p>
+    </div>
+    
+    <div class="menu">
+        <h3>Menú Principal</h3>
+        <div class="menu-item" onclick="showSection('entrada')">📥 Entrada de Vehículo</div>
+        <div class="menu-item" onclick="showSection('salida')">📤 Salida de Vehículo</div>
+        <div class="menu-item" onclick="showSection('mensualidades')">📅 Mensualidades</div>
+        <div class="menu-item" onclick="showSection('reportes')">📊 Reportes</div>
+        <div class="menu-item" id="adminOption" onclick="showSection('admin')">⚙️ Administración</div>
+    </div>
+    
+    <div id="content" style="margin-top: 20px; background: white; padding: 20px; border-radius: 5px;">
+        <h2>Bienvenido al sistema de parqueadero</h2>
+        <p>Selecciona una opción del menú para comenzar.</p>
+    </div>
+</div>
+
+<script>
+// FUNCIÓN DE LOGIN SIMPLIFICADA
+function login() {
+    let username = document.getElementById('username').value;
+    let password = document.getElementById('password').value;
+    let userType = document.getElementById('userType').value;
+    
+    // Usuarios válidos (simplificado)
+    let validUsers = {
+        'admin': {pass: 'admin123', name: 'Administrador Principal', type: 'admin'},
+        'empleado1': {pass: 'empleado123', name: 'Juan Pérez', type: 'empleado'},
+        'empleado2': {pass: 'empleado123', name: 'María Rodríguez', type: 'empleado'}
+    };
+    
+    // Verificar usuario
+    if (validUsers[username] && validUsers[username].pass === password) {
+        // Ocultar login, mostrar sistema
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('systemScreen').style.display = 'block';
+        
+        // Mostrar info del usuario
+        document.getElementById('loggedUser').textContent = validUsers[username].name;
+        document.getElementById('loggedType').textContent = userType === 'admin' ? 'Administrador' : 'Empleado';
+        
+        // Mostrar/ocultar opción de admin
+        if (userType === 'admin') {
+            document.getElementById('adminOption').style.display = 'block';
+        } else {
+            document.getElementById('adminOption').style.display = 'none';
+        }
+        
+        alert('✅ ¡Login exitoso! Bienvenido ' + validUsers[username].name);
+    } else {
+        alert('❌ Usuario o contraseña incorrectos. Usa: admin/admin123');
+    }
+}
+
+// FUNCIÓN PARA SALIR
+function logout() {
+    document.getElementById('systemScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'block';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+}
+
+// FUNCIÓN PARA MOSTRAR SECCIONES
+function showSection(section) {
+    let content = document.getElementById('content');
+    
+    if (section === 'entrada') {
+        content.innerHTML = `
+            <h2>📥 Entrada de Vehículo</h2>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Placa:</strong> <input type="text" id="placaEntrada" placeholder="Ej: ABC123"></p>
+                <p><strong>Tipo de vehículo:</strong> 
+                    <select id="tipoVehiculo">
+                        <option>Moto</option>
+                        <option>Bicicleta</option>
+                        <option>Patineta Eléctrica</option>
+                        <option>Moto Eléctrica</option>
+                        <option>Carro</option>
+                    </select>
+                </p>
+                <p><strong>Tipo de cliente:</strong>
+                    <select id="tipoCliente">
+                        <option>Estudiante Diario</option>
+                        <option>Estudiante Mensual</option>
+                        <option>Particular</option>
+                    </select>
+                </p>
+                <button onclick="registrarEntrada()" style="background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Registrar Entrada</button>
+            </div>
+        `;
+    } else if (section === 'salida') {
+        content.innerHTML = `
+            <h2>📤 Salida de Vehículo</h2>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Placa:</strong> <input type="text" id="placaSalida" placeholder="Ingrese placa"></p>
+                <p><strong>Método de pago:</strong>
+                    <select id="metodoPago">
+                        <option>Efectivo</option>
+                        <option>QR</option>
+                    </select>
+                </p>
+                <button onclick="calcularSalida()" style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Calcular y Cobrar</button>
+                <div id="resultadoSalida" style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px;"></div>
+            </div>
+        `;
+    } else if (section === 'mensualidades') {
+        content.innerHTML = `
+            <h2>📅 Gestión de Mensualidades</h2>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Mensualidades activas:</strong></p>
+                <ul id="listaMensualidades">
+                    <li>Placa: XYZ789 - Estudiante: Carlos López - Vence: 31/10/2023</li>
+                    <li>Placa: MNO345 - Estudiante: Ana Rodríguez - Vence: 09/11/2023</li>
+                </ul>
+                <button onclick="nuevaMensualidad()" style="background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Nueva Mensualidad</button>
+            </div>
+        `;
+    } else if (section === 'reportes') {
+        content.innerHTML = `
+            <h2>📊 Reportes</h2>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Reporte del día:</strong></p>
+                <p>• Vehículos en parqueadero: 5</p>
+                <p>• Facturación hoy: $45,000</p>
+                <p>• Efectivo: $25,000 | QR: $20,000</p>
+                <button onclick="generarReporte()" style="background: #9b59b6; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Generar Reporte Completo</button>
+            </div>
+        `;
+    } else if (section === 'admin') {
+        content.innerHTML = `
+            <h2>⚙️ Administración</h2>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Gestión de usuarios:</strong></p>
+                <ul>
+                    <li>admin - Administrador Principal</li>
+                    <li>empleado1 - Juan Pérez</li>
+                    <li>empleado2 - María Rodríguez</li>
+                </ul>
+                <button onclick="nuevoUsuario()" style="background: #2c3e50; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Nuevo Usuario</button>
+            </div>
+        `;
+    }
+}
+
+// FUNCIONES DE EJEMPLO
+function registrarEntrada() {
+    let placa = document.getElementById('placaEntrada').value;
+    if (placa) {
+        alert('✅ Vehículo ' + placa + ' registrado correctamente');
+    } else {
+        alert('❌ Ingrese una placa válida');
+    }
+}
+
+function calcularSalida() {
+    let placa = document.getElementById('placaSalida').value;
+    let metodo = document.getElementById('metodoPago').value;
+    
+    if (placa) {
+        // Cálculo de ejemplo
+        let horas = Math.floor(Math.random() * 8) + 1;
+        let tarifa = horas <= 3 ? horas * 2000 : 5000;
+        
+        document.getElementById('resultadoSalida').innerHTML = `
+            <p><strong>Placa:</strong> ${placa}</p>
+            <p><strong>Tiempo:</strong> ${horas} horas</p>
+            <p><strong>Tarifa:</strong> $${tarifa.toLocaleString()}</p>
+            <p><strong>Método de pago:</strong> ${metodo}</p>
+            <p><strong>✅ Cobro realizado exitosamente</strong></p>
+        `;
+    } else {
+        alert('❌ Ingrese una placa válida');
+    }
+}
+
+function nuevaMensualidad() {
+    alert('Función: Nueva mensualidad (en desarrollo)');
+}
+
+function generarReporte() {
+    alert('Reporte generado. Se abrirá en nueva ventana.');
+}
+
+function nuevoUsuario() {
+    alert('Función: Nuevo usuario (solo administrador)');
+}
+
+// AUTO-LOGIN PARA PRUEBAS (opcional)
+// Descomenta la siguiente línea si quieres que entre automáticamente
+// setTimeout(() => { login(); }, 1000);
+</script>
+
+</body>
+</html>
